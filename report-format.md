@@ -148,8 +148,9 @@ a PyInstaller build.
 - The function must not start `sys.executable` with a script path. In a frozen app,
   `sys.executable` is the app. Use `multiprocessing` with the `spawn` start method.
 - The app must call `multiprocessing.freeze_support()` at its entry point.
-- The function must not need git at run time. The package gets its commit from metadata that the
-  build writes.
+- A package that runs from a source checkout can read git to get its commit and the state of its
+  tree (`commit` and `tree_modified` in [3.2](#32-package)). A frozen or installed build must not
+  need git. It gets its commit from metadata that the build writes.
 
 **No console.**
 
@@ -873,17 +874,20 @@ There are two ways to hand in the file:
    422.
 
 Nothing is sent automatically. This means: a run sends nothing, and the app sends a file only after
-the person read that file and chose "send". A later automatic retry sends the same file again.
+the person chose "send". Before this, the app offers the person the exact file. The person can send
+the file and not open it. A later automatic retry sends the same file again.
 
 **Send rules for the app.** The relay publishes a report before a person of the project reads it.
 So:
 
-- Before the app sends a report to the relay, the app must show the person the exact file. The
-  app must get a clear "send" from the person.
+- Before the app sends a report to the relay, the app must offer the person the exact file: a way
+  to open it. The person can send the file and not open it. The app must still get a clear "send"
+  from the person.
 - The app must keep the file that the person accepted. An automatic retry must send only that
   file, byte for byte. It must never send data that the app added later.
-- Before the app shows the file to the person, the app must make the note clean (rule 18 of
-  [section 6](#6-privacy-rules)). The person then sees the exact note that the app sends.
+- Before the app offers or sends the file, the app must make the note clean (rule 18 of
+  [section 6](#6-privacy-rules)). The person then sees the exact note that the app sends, if the
+  person opens the file.
 - The app must send the file with the content type `text/markdown`, with no `charset` parameter or
   with `charset=utf-8`. The relay refuses each other type, also `text/plain`.
 
@@ -1410,7 +1414,7 @@ them again:
       holds no control character other than the line feed.
     - It holds no `://` and no `www.` (`www.` in upper case, lower case or a mix).
 
-    Before the app shows the file to the person, the app makes the note clean. It replaces each
+    Before the app offers or sends the file, the app makes the note clean. It replaces each
     character that the list above does not allow with a space. Then it removes each `://` and each
     `www.`, again until none is left. The relay does not change a note. It refuses a report whose
     note is not clean.
@@ -1543,7 +1547,14 @@ Changes of the format:
   check writes
   ([ADR-ZW66](decisions/entries/ZW66-what-a-check-writes-and-the-aims-of-both-levels.md)). A `camera`
   item of a camera with no USB id has `device` `null` ([3.7](#37-summary))
-  ([ADR-D249](decisions/entries/D249-device-null-for-a-camera-with-no-usb-id.md)).
+  ([ADR-D249](decisions/entries/D249-device-null-for-a-camera-with-no-usb-id.md))
+  The app offers the person the exact file before a send, and the person can send without opening it
+  ([4.1](#41-content)) ([ADR-5BM6](decisions/entries/5BM6-the-app-offers-the-exact-file-before-a-send.md)).
+  The public repository of skellycam is set, and the three repositories move to the freemocap
+  organisation at the release ([9](#9-packages))
+  ([ADR-E6PB](decisions/entries/E6PB-public-repository-of-skellycam-and-the-move-at-release.md)).
+  A package can read git from a source checkout ([2.5](#25-runtime-rules))
+  ([ADR-9HHK](decisions/entries/9HHK-git-at-run-time-only-for-a-source-checkout.md)).
 - 1.9.0: An `ep`, `gpu-jpeg`, `camera` or `component` summary item can have `skipped` with the new
   reason `declined`, shown as `skipped (declined)`. It tells that the person declined each setup
   that the checks of the item need, so no check of the item ran ([2.6](#26-the-plan-function),
@@ -1679,5 +1690,7 @@ skellycam has it in `specs/certify.md` (the list is being built there). skellytr
 
 The public repository of skellytracker is `https://github.com/domisjustanumber/skellytracker` for
 now. The public repository of freemocap is `https://github.com/domisjustanumber/freemocap` for
-now. A commit on each pushed branch of each of them counts. The public repository of skellycam is
-not set yet.
+now. The public repository of skellycam is `https://github.com/domisjustanumber/skellycam` for now.
+A commit on each pushed branch of each of the three repositories counts. At the release, each of the
+three repositories moves to the freemocap organisation. This section then names the new
+repositories.

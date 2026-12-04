@@ -10,8 +10,8 @@ task. Delete an item when its work is done. The PR that closes an item records t
   first hand-ins from freemocap. No report counts as evidence while it is on. Set `TEST_MODE` to
   `"false"` in `relay/wrangler.jsonc` and deploy, with the approval of the owner.
 - **freemocap: the clean note and the content type
-  ([ADR-MM1F](entries/MM1F-relay-hardened-after-security-review.md)).** Before the app shows the
-  file to the person, the app must make the note clean (rule 18 of
+  ([ADR-MM1F](entries/MM1F-relay-hardened-after-security-review.md)).** Before the app offers or sends
+  the file, the app must make the note clean (rule 18 of
   [section 6](../report-format.md#6-privacy-rules)). The app must send the file with the content
   type `text/markdown` ([4.1](../report-format.md#41-content)). The Markdown writer must print no
   `<`, `](`, `]:`, `://`, `www.` and no IPv4 address (rules 17 and 20).

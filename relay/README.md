@@ -128,11 +128,11 @@ issue form at once.
 Requirements for the app ([report-format.md](../report-format.md) section 4.1):
 
 - The relay publishes a report before a person of the project reads it. Before the app sends a
-  report to the relay, the app must show the person the exact file. The app must get a clear
-  "send" from the person.
+  report to the relay, the app must offer the person the exact file: a way to open it. The person
+  can send the file and not open it. The app must still get a clear "send" from the person.
 - An automatic retry must send only the file that the person accepted, byte for byte. It must
   never send data that the app added later.
-- Before the app shows the file to the person, the app must make the note clean (rule 18 of
+- Before the app offers or sends the file, the app must make the note clean (rule 18 of
   section 6). The relay does not change the note. It refuses a note that is not clean.
 - The app must send the content type `text/markdown` (optionally `; charset=utf-8`).
 
@@ -343,6 +343,7 @@ The variables are in `wrangler.jsonc`, in `vars`. They are not secrets.
 | `TEST_MODE` | `"true"` | Adds the label `relay-test` and uses `inbox/test/`. |
 | `GITHUB_REPO` | `"domisjustanumber/skellycertify"` | The target repository. |
 | `GITHUB_API_URL` | `"https://api.github.com"` | The GitHub API. A local test sets a fake. |
+| `GITHUB_APP_BOT_LOGIN` | `"skellycertify-relay[bot]"` | The author of the issues of the app of Part 2. The lookup of a lost issue takes only an issue by this `Bot` account. When the variable is missing, the lookup takes no issue. |
 
 Keep `TEST_MODE` `"true"` for the whole of Part 1.
 
@@ -673,6 +674,8 @@ The relay answers a duplicate with the old issue. So send a new file:
 
 4. Open the issue. Success: the author is `<app name>[bot]`. The commit on `inbox` also comes from
    the app.
+5. Compare the author with `GITHUB_APP_BOT_LOGIN` in `wrangler.jsonc`. They must be equal. If they
+   are not equal, set the variable to the author and deploy again.
 
 ## 6. Delete the personal token
 
@@ -759,7 +762,8 @@ The `workers.dev` address is enough. A custom domain needs a domain on your Clou
   never does.
 - The relay looks for a lost issue by its marker in the 100 newest issues with the label
   `certify-report`. It takes only an issue that its own app wrote, because anybody can write the
-  marker in an issue. An issue older than that with no `.issue` file gets a second issue. With the
+  marker in an issue. The author of that issue must be the `Bot` account `GITHUB_APP_BOT_LOGIN`.
+  Only the app can write as that account. GitHub gives no app id on these issues. An issue older than that with no `.issue` file gets a second issue. With the
   token of Part 1, the relay has no app, so a lost issue always gets a second issue.
 - The token of the app can write to each branch, not only to `inbox`. So the owner must add a
   branch rule on `main` that the app cannot bypass ([Part 2 step 7](#7-protect-the-branch-main)).
