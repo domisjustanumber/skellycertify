@@ -1,6 +1,7 @@
 # MM1F — The relay is hardened after a security review
 
-**Status:** absorbed into [`report-format.md` 3.1](../../report-format.md#31-fields),
+**Status:** superseded by [6ARW](6ARW-lost-issue-lookup-by-bot-author.md),
+2026-12-04 (direct commit to `main`). Absorbed into [`report-format.md` 3.1](../../report-format.md#31-fields),
 [3.3](../../report-format.md#33-host), [4.1](../../report-format.md#41-content),
 [6](../../report-format.md#6-privacy-rules), [8](../../report-format.md#8-versioning-of-the-format),
 [`relay/README.md` What the relay does](../../relay/README.md#what-the-relay-does),

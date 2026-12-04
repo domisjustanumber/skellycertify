@@ -18,7 +18,9 @@
     "RELAY_ENABLED": "true",
     "TEST_MODE": "true",
     "GITHUB_REPO": "domisjustanumber/skellycertify",
-    "GITHUB_API_URL": "https://api.github.com"
+    "GITHUB_API_URL": "https://api.github.com",
+    // The author of the issues of the GitHub App of Part 2. It is not a secret.
+    "GITHUB_APP_BOT_LOGIN": "skellycertify-relay[bot]"
   },
   // Rate Limiting bindings. Each count is per Cloudflare location and approximate.
   // The period must be 10 or 60 seconds. Keep these numbers equal to src/ratelimit.js.

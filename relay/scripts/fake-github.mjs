@@ -123,7 +123,7 @@ export function createFakeGitHub({ owner = 'domisjustanumber', repo = 'skellycer
       const app = state.installationTokens.get(bearer); // an App token: the app is the author
       const issue = { number, title: body.title, body: body.body, labels: body.labels.map((name) => ({ name })),
         user: app ? { login: 'relay[bot]', type: 'Bot' } : { login: owner, type: 'User' },
-        performed_via_github_app: app ? { client_id: app } : null,
+        performed_via_github_app: null, // real GitHub gives null also for an issue of an app
         created_at: new Date(now()).toISOString(),
         html_url: `https://github.com/${owner}/${repo}/issues/${number}` };
       state.issues.push(issue);

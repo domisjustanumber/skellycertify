@@ -182,14 +182,16 @@ export function createGitHub(env, { fetch = globalThis.fetch, now = Date.now } =
       return got.status === 200 ? got.json : null;
     },
     // Find an issue with the label whose body holds the marker, in the 100 newest issues. Only an
-    // issue that this relay's app wrote counts: anybody can write the marker in an issue. With the
-    // token of Part 1 there is no app, so no issue counts. No search index is used, so an issue
-    // made seconds ago is found.
+    // issue whose author is the bot account of this relay's app (GITHUB_APP_BOT_LOGIN) counts:
+    // anybody can write the marker, but only the app can write as `<slug>[bot]`. GitHub gives
+    // `performed_via_github_app: null` for these issues, so that field cannot identify the app.
+    // With the token of Part 1, or with no GITHUB_APP_BOT_LOGIN, no issue counts. No search index
+    // is used, so an issue made seconds ago is found.
     async findIssue(markerText, label) {
-      if (mode !== 'app') return null;
+      if (mode !== 'app' || !env.GITHUB_APP_BOT_LOGIN) return null;
       const got = await call('GET', `${r}/issues?labels=${encodeURIComponent(label)}&state=all&sort=created&direction=desc&per_page=100`);
       return got.json.find((i) => !i.pull_request && typeof i.body === 'string' && i.body.includes(markerText)
-        && i.performed_via_github_app?.client_id === env.GITHUB_APP_CLIENT_ID) ?? null;
+        && i.user?.type === 'Bot' && i.user.login === env.GITHUB_APP_BOT_LOGIN) ?? null;
     },
     // Count the commits on the branch since `sinceMs` whose message matches `re`, up to `max`.
     // Newest first, 100 for each page, at most `pages` calls. When each page is full and the count is

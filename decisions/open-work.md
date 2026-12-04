@@ -9,12 +9,6 @@ task. Delete an item when its work is done. The PR that closes an item records t
 - **The relay: turn off the test mode.** The live relay runs in test mode since 2026-11-20 for the
   first hand-ins from freemocap. No report counts as evidence while it is on. Set `TEST_MODE` to
   `"false"` in `relay/wrangler.jsonc` and deploy, with the approval of the owner.
-- **freemocap: the clean note and the content type
-  ([ADR-MM1F](entries/MM1F-relay-hardened-after-security-review.md)).** Before the app offers or sends
-  the file, the app must make the note clean (rule 18 of
-  [section 6](../report-format.md#6-privacy-rules)). The app must send the file with the content
-  type `text/markdown` ([4.1](../report-format.md#41-content)). The Markdown writer must print no
-  `<`, `](`, `]:`, `://`, `www.` and no IPv4 address (rules 17 and 20).
 - **Each package: write format 1.4.0 ([ADR-V1TR](entries/V1TR-format-1-4-0.md)).** skellytracker,
   skellycam and freemocap must give one check for each test and write `module` on each check
   ([3.4](../report-format.md#34-check)). They must name the checks that each roll-up check requires

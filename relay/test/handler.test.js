@@ -32,13 +32,14 @@ function assertError(r, status, error, retry) {
 }
 
 // A fake GitHub that gives App tokens, and an env with the App secrets.
-async function appSetup(clientId, extra = {}) {
+async function appSetup(clientId, extra = {}, envExtra = {}) {
   const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
   const appPublicKey = await webcrypto.subtle.importKey('spki', publicKey.export({ type: 'spki', format: 'der' }),
     { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
   const gh = createFakeGitHub({ appPublicKey, now: clock, ...extra });
   const env = makeEnv({ GITHUB_APP_CLIENT_ID: clientId, GITHUB_APP_INSTALLATION_ID: '678',
-    GITHUB_APP_PRIVATE_KEY: privateKey.export({ type: 'pkcs8', format: 'pem' }), GITHUB_TOKEN: undefined });
+    GITHUB_APP_PRIVATE_KEY: privateKey.export({ type: 'pkcs8', format: 'pem' }), GITHUB_TOKEN: undefined,
+    GITHUB_APP_BOT_LOGIN: 'relay[bot]', ...envExtra });
   return { gh, env };
 }
 
@@ -126,6 +127,8 @@ test('the issue exists but its sidecar write failed: a retry finds the issue of 
   const { gh, env } = await appSetup('sidecar-app', { fault: (m, p) => (failSidecar && m === 'PUT' && p.endsWith('.issue') ? 500 : null) });
   const first = await send(env, gh, post(VALID));
   assert.equal(first.res.status, 200, 'the issue exists, so the answer is a success');
+  assert.equal(gh.state.issues[0].performed_via_github_app, null, 'as on real GitHub');
+  assert.deepEqual(gh.state.issues[0].user, { login: 'relay[bot]', type: 'Bot' });
   failSidecar = false;
   const r = await send(env, gh, post(VALID));
   assert.equal(r.body.duplicate, true);
@@ -135,7 +138,16 @@ test('the issue exists but its sidecar write failed: a retry finds the issue of 
   assert.ok(gh.state.files.has(`inbox:inbox/2026/${hash}.issue`), 'the retry repairs the sidecar');
 });
 
-test('the marker lookup takes only an issue that the app wrote, with the label certify-report', async () => {
+test('with no GITHUB_APP_BOT_LOGIN the marker lookup takes no issue (fail closed)', async () => {
+  let failSidecar = true;
+  const { gh, env } = await appSetup('nologin-app', { fault: (m, p) => (failSidecar && m === 'PUT' && p.endsWith('.issue') ? 500 : null) },
+    { GITHUB_APP_BOT_LOGIN: undefined });
+  await send(env, gh, post(VALID));
+  failSidecar = false;
+  assert.equal((await send(env, gh, post(VALID))).body.issue_number, 2);
+});
+
+test('the marker lookup takes only an issue by the bot of the app, with the label certify-report', async () => {
   const hash = await sha256(VALID);
   const forged = (number, extra) => ({ number, title: 'x', body: marker(hash), labels: [{ name: 'certify-report' }],
     created_at: new Date(NOW).toISOString(), html_url: `https://github.com/x/y/issues/${number}`, ...extra });
@@ -144,14 +156,15 @@ test('the marker lookup takes only an issue that the app wrote, with the label c
   assertError(await send(env, gh, post(VALID)), 503, 'github-unavailable', true); // the file is committed, no issue
   gh.state.issues.push(
     forged(1, { user: { login: 'someone', type: 'User' }, performed_via_github_app: null }),
-    forged(2, { user: { login: 'other[bot]', type: 'Bot' }, performed_via_github_app: { client_id: 'other-app' } }),
-    forged(3, { labels: [], user: { login: 'relay[bot]', type: 'Bot' }, performed_via_github_app: { client_id: 'lookup-app' } }),
+    forged(2, { user: { login: 'other[bot]', type: 'Bot' }, performed_via_github_app: null }),
+    forged(3, { labels: [], user: { login: 'relay[bot]', type: 'Bot' }, performed_via_github_app: null }),
+    forged(4, { user: { login: 'relay[bot]', type: 'User' }, performed_via_github_app: null }),
   );
   failIssue = false;
   const r = await send(env, gh, post(VALID));
   assert.equal(r.res.status, 200);
-  assert.equal(r.body.issue_number, 4, 'none of the three counts: the relay makes its own issue');
-  assert.equal(gh.state.issues[3].performed_via_github_app.client_id, 'lookup-app');
+  assert.equal(r.body.issue_number, 5, 'none of the four counts: the relay makes its own issue');
+  assert.equal(gh.state.issues[4].user.login, 'relay[bot]');
 });
 
 test('with the token of Part 1 the marker lookup takes no issue', async () => {
