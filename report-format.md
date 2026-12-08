@@ -591,6 +591,13 @@ reviewed. A pair that has a reviewed pass does not run. It gets an `ep` item `sk
   for a built-in EP (`directml`, `coreml`, `cpu`). For an EP of the Windows ML catalog it is the
   package version of the Windows ML record (or `windows-ml`). For a plugin pack it is the pack
   version, for example `0.2.0`. The CPU EP has no entry in `details.eps` in a full report.
+- A pair of the EP `directml` also has `directml_library` when the session run gave it (the same
+  rule as `models` and `warnings`). It tells which `DirectML.dll` the check child loaded. It is an
+  object `{"version": <string or null>, "place": "onnxruntime" | "system" | "other"}`. `version` is
+  the Windows file version of the DLL. `place` is `onnxruntime` for the copy in the ONNX Runtime
+  distribution, `system` for the copy of Windows, and `other` for each other copy. It holds no path
+  and no file name. The application must use its own copy. The version of the copy of Windows
+  changes with the system.
 - A pair whose EP has a plugin pack also has two facts of the installed pack in
   `details.eps.<label>`: `installed_pack_version` (the `version` of the manifest `pack.json` of the
   installed pack in the EP store) and `wheels_match_lock` (a boolean: `true` when the sha256 values
@@ -689,7 +696,8 @@ reviewed. A pair that has a reviewed pass does not run. It gets an `ep` item `sk
    "directml@10de-2484-0": {"gpu": "10de:2484", "device": "gpu:10de:2484:0", "pack_version": "builtin",
                             "models": {"yolox-person@openmmlab-exporter": {"precision": "fp16"},
                                        "rtmw-wholebody133@openmmlab-exporter": {"precision": "fp16"}},
-                            "warnings": ["batch_limited_by_state"]}
+                            "warnings": ["batch_limited_by_state"],
+                            "directml_library": {"version": "1.15.4.0", "place": "onnxruntime"}}
   },
   "full": {"camera_counts": [1, 3, 6], "warmup_calls": 10, "timed_calls": 100, "running_mode": "video"},
   "versions": {"python": "3.13", "ort_distribution": "onnxruntime-windowsml", "ort_version": "1.30.0.202609102321",
