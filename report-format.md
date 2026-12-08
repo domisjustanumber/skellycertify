@@ -598,6 +598,9 @@ reviewed. A pair that has a reviewed pass does not run. It gets an `ep` item `sk
   distribution, `system` for the copy of Windows, and `other` for each other copy. It holds no path
   and no file name. The application must use its own copy. The version of the copy of Windows
   changes with the system.
+- A pair on an AMD GPU on Linux can also have `amd_gfx_target`, a string such as `gfx1100`. It is
+  the ROCm target of the GPU, from the KFD topology of the kernel driver. It is there only when the
+  reader gave one. It holds no path and no id of the system.
 - A pair whose EP has a plugin pack also has two facts of the installed pack in
   `details.eps.<label>`: `installed_pack_version` (the `version` of the manifest `pack.json` of the
   installed pack in the EP store) and `wheels_match_lock` (a boolean: `true` when the sha256 values
