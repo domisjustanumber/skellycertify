@@ -65,7 +65,7 @@ Do these steps for each module report in `modules`. One module can be valid and 
    `commit-not-public`.
 3. Check the rules of the package for its own evidence (statement 7). For skellytracker, an
    execution provider with the catalog status `field-test` needs a `pass` in the check named
-   `<label>`. That check passes only when its `probe` and `image` checks pass. A timing or a JPEG
+   `<label>:pair` (`<label>` in a report of schema 1.10.0 or earlier). That check passes only when its `probe` and `image` checks pass. A timing or a JPEG
    check never changes it. The report gives a `pass` or a `fail` also on a GPU whose hardware class
    does not list the execution provider, for example `directml` on a GPU that is not from AMD. Write
    the row as for each other pair. The row says only what the report measured for this EP, OS and
@@ -231,7 +231,7 @@ Write one row for each execution provider and GPU model of the report, also for 
 | `gpu` | `details.eps["<label>"].gpu`, for example `10de:2484`. |
 | `set` | `details.versions.set_hash`. It must equal the set hash that `tools/onnx_stack.py check` prints in the target checkout. |
 | `source` | `field` for a report from this repository. This is the mark of field evidence. |
-| `result` | `pass` or `fail`: the result of the check named `<label>`. |
+| `result` | `pass` or `fail`: the result of the check named `<label>:pair` (`<label>` in a report of schema 1.10.0 or earlier). |
 | `catalog_package` | Only for an EP of the Windows ML catalog: the package version of that catalog, as a string. |
 | `pack` | For a pair that uses a plugin pack: `details.eps["<label>"].installed_pack_version`. For each other EP: `details.eps["<label>"].pack_version`. When it is absent, look it up in the catalog of the package at `package.commit`, with `details.versions.catalog_revision`. |
 | `ort` | `details.versions.ort_version`. |

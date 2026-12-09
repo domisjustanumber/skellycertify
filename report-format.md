@@ -150,7 +150,8 @@ a PyInstaller build.
 - The app must call `multiprocessing.freeze_support()` at its entry point.
 - A package that runs from a source checkout can read git to get its commit and the state of its
   tree (`commit` and `tree_modified` in [3.2](#32-package)). A frozen or installed build must not
-  need git. It gets its commit from metadata that the build writes.
+  need git. It gets its commit from metadata that the build writes. A value of `tree_modified` that
+  only the build wrote has `tree_check` `build-file` ([3.2](#32-package)).
 
 **No console.**
 
@@ -396,7 +397,7 @@ outside the data of each package.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| `schema` | string | yes | `skellycertify.report/1.10.0` ([section 8](#8-versioning-of-the-format)). |
+| `schema` | string | yes | `skellycertify.report/1.11.0` ([section 8](#8-versioning-of-the-format)). |
 | `id` | string | no | A version 4 UUID in the lower-case form with hyphens (36 characters), for example `3f2b8c1e-9a4d-4e7b-b6a1-0c5d2e8f7a90`. The package gives it when it saves the report. It is unique in a report file. It holds no time and no data of the system. A version 1 UUID is forbidden, because it holds the MAC address. A report that was not saved can have no `id`. |
 | `package` | object | yes | See [3.2](#32-package). |
 | `kind` | string | yes | `quick`, `full` or `passive` ([7.2](#72-kinds-of-evidence)). `passive` is reserved for a record that the package gathers from normal use ([7.3](#73-the-passive-record-reserved)). Its fields are not yet defined. A writer must not write `passive` in this version. |
@@ -423,6 +424,25 @@ A reader must ignore a field that it does not know.
 | `version` | The SemVer version of the package, with no `v` prefix, for example `2.0.0` or `2.0.0-rc.1`. |
 | `commit` | The full git commit of the source, 40 lower-case hex digits, or `null` when the package does not know it. |
 | `tree_modified` | `true` when the source tree had a change that the commit does not hold, `false` when it had none, `null` when the package does not know. |
+| `tree_check` | Optional. How the package found `tree_modified` in this run: `git` (git at run time, with the tree rule), `record` (each installed file hashed against the `RECORD` of the wheel, and a search for code files that `RECORD` does not list), `manifest` (each file of a frozen bundle hashed at run time against the hash manifest of the build), `build-file` (only a value that the build wrote) or `none` (no check). |
+| `tree_rule` | Optional. The sha256 of the tree-rule file of the package as committed, 64 lower-case hex digits, or `null` when the package has no valid tree-rule file. |
+| `dependencies` | Optional. A list with one item for each sibling package of the project whose code the run loads, for example skellyforge in the app. Each item has `name`, `version`, `commit`, `tree_modified` and `tree_check`, with the meaning of this table for that sibling. |
+
+**The code of a package.** `tree_modified` is about code only
+([ADR-BDJ3](decisions/entries/BDJ3-format-1-11-0-modified-code-standard.md)):
+
+- The code of a package is each file in the code roots that its tree-rule file names. The
+  tree-rule file is `certify-tree-rule.toml` in the root of the repository. Model files are not
+  code. Their own sha256 check at load covers them.
+- Each package that writes a module report and each sibling in `dependencies` keeps a tree-rule
+  file.
+- A tree-rule file that the commit holds and the tree does not gives `true`. A commit with no
+  tree-rule file gives `null`.
+- Only `tree_check` `git`, `record` or `manifest` proves a `false` in this run
+  ([7.1](#71-validity) statement 3).
+- The shared part of the tree rule and the shared test cases are in the agents-and-ADR kit. Each
+  repository runs the cases with its own code. The cases name this section as their source. A case
+  that changes the meaning of `true`, `false` or `null` needs a change of this section first.
 
 ### 3.3 `host`
 
@@ -510,9 +530,11 @@ pair can never have is not in the report, for example a probe against the CPU fo
   for an EP with no GPU and for `coreml`.
 - The checks of a pair are `<label>:probe`, `<label>:video` and `<label>:live`. `video` and `live`
   are sessions of the running modes video and live.
-- The pair check `<label>` has no `:` in its name. It is a roll-up check ([3.4](#34-check)). It is
-  `pass` only when `<label>:probe`, `<label>:video` and `<label>:live` are `pass`. A timing or a
-  JPEG check never changes it.
+- The pair check `<label>:pair` is a roll-up check ([3.4](#34-check)). It is `pass` only when
+  `<label>:probe`, `<label>:video` and `<label>:live` are `pass`. A timing or a JPEG check never
+  changes it. A report of schema 1.10.0 or earlier names it `<label>`, with no `:`. The example
+  below is of 1.10.0, so it has that name
+  ([ADR-J96E](decisions/entries/J96E-one-form-for-the-list-of-check-names.md)).
 - For `cuda` and `trt-rtx` on a GPU, level `quick` also has `<label>:jpeg-decode` and
   `<label>:jpeg-preprocess`.
 - The CPU EP has no pair row and no `cpu:probe`. Its checks are `cpu:video` and `cpu:live`. At the
@@ -543,7 +565,7 @@ reviewed. A pair that has a reviewed pass does not run. It gets an `ep` item `sk
 1. The CPU reference: `cpu:video` and `cpu:live`.
 2. Each pair with no reviewed pass, on the GPU that the package recommends: `<label>:probe`,
    `<label>:video`, `<label>:live`, `<label>:pipeline-1`, `<label>:pipeline-3`,
-   `<label>:pipeline-6`, `<label>:jpeg`, each `<label>:jpeg:<name>`, then `<label>`.
+   `<label>:pipeline-6`, `<label>:jpeg`, each `<label>:jpeg:<name>`, then `<label>:pair`.
 3. The CPU timings: `cpu:pipeline-1`, `cpu:pipeline-3`, `cpu:pipeline-6`, `cpu:jpeg` and each
    `cpu:jpeg:<name>`.
 4. The other pairs.
@@ -625,7 +647,7 @@ reviewed. A pair that has a reviewed pass does not run. It gets an `ep` item `sk
 **`summary`** ([3.7](#37-summary)):
 
 - One `ep` item for each pair that ran. A pair that is `not-run` has no item. The result of an
-  `ep` item is the result of the row of the pair (`<label>`). skellytracker decides the result of
+  `ep` item is the result of the row of the pair (`<label>:pair`). skellytracker decides the result of
   its item. The CPU EP has the item `CPU` with `device` `null` and the result `record-only`. A pair
   that `quick` skips because it has a reviewed row has an `ep` item with the result `skipped` and
   the reason `reviewed`.
@@ -1113,7 +1135,6 @@ already has a reviewed pass, so the quick run skipped it. The same applies to th
 component, so the component table shows it as `skipped (already reviewed)`. The time limit of the quick run was used
 up before `record-30s`. That check has a row because the item of its camera is `partial`. The
 skellycam values are examples.
-skellycam has no checks of this format yet.
 
 ## 5. Results and reason codes
 
@@ -1153,6 +1174,8 @@ This format owns these codes. Each package must use them with this meaning.
 | `no-version` | `evidence.reasons` | `package.version` is not a SemVer version. |
 | `no-commit` | `evidence.reasons` | `package.commit` is `null` or not 40 hex digits. |
 | `modified-tree` | `evidence.reasons` | `package.tree_modified` is not `false`. |
+| `tree-not-checked` | `evidence.reasons` | `package.tree_modified` is `false`, but `package.tree_check` is not `git`, `record` or `manifest`: no check in this run proved it. Only for schema 1.11.0 or later. |
+| `dependency-modified` | `evidence.reasons` | An item of `package.dependencies` has a `tree_modified` that is not `false`, or a `tree_check` that is not `git`, `record` or `manifest`. Only for schema 1.11.0 or later. |
 | `partial-run` | `evidence.reasons` | Not all checks of the level were selected. A setup that the person declined does not count ([2.6](#26-the-plan-function), "Setups"). |
 | `kind-not-evidence` | `evidence.reasons` | The `kind` is `passive`. This version does not define the fields of a `passive` record. |
 | `commit-not-public` | the answer of the reviewer | `package.commit` is not in the public repository of the package. The reviewer gives this code on the issue. It is not in the report file. |
@@ -1274,14 +1297,17 @@ Each package keeps one list of all its check names
 
 - The list is in the own repository of the package. The package owns the names. This repository
   holds no list.
+- The list is one YAML file. Its top-level key `checks` holds a list of entries. Each entry has
+  `name` and `level`, a list of `quick`, `full` or both. An entry of an experimental check also has
+  `device_classes`, the device classes that the check runs on ([5.8](#58-what-a-check-writes) rule
+  8). Only these keys are required. A package can add more keys to an entry. The key
+  `certify_spec` of the `kit.toml` of the repository names the file. [Section 9](#9-packages) names
+  the place of the list of each package
+  ([ADR-J96E](decisions/entries/J96E-one-form-for-the-list-of-check-names.md)).
 - A name with a variable part is in the list in its template form, for example
-  `<label>:usb3-trial`.
-- Each entry gives the name and the level: `quick`, `full` or both. An entry of an experimental
-  check also gives the device classes that the check runs on ([5.8](#58-what-a-check-writes) rule
-  8). Only these are required. A package can add more to an entry.
-- The list is machine-readable: a tool can read each entry exactly. The list is in one place. The
-  format sets no form for the list. [Section 9](#9-packages) names the place of the list of each
-  package.
+  `<label>:usb3-trial`. A placeholder is a lower-case word in `<` and `>`. It matches one or more
+  characters of the alphabet of a check name ([3.4](#34-check)), `:` included. A name must not be
+  one placeholder alone. Each name has a fixed part.
 - A new check goes into the list before its code, or in the same commit.
 - The package must have two tests. First, each check name that a run writes matches an entry of the
   list. Second, each entry is known to the code of the package, or the list marks it as not built.
@@ -1463,7 +1489,11 @@ A module report is valid as evidence only when each of these statements is true:
 1. `package.version` is a SemVer version. Else the reason is `no-version`.
 2. `package.commit` is 40 lower-case hex digits. Else the reason is `no-commit`.
 3. `package.tree_modified` is `false`. Else the reason is `modified-tree`. A module with
-   `tree_modified: true` is a record only, because no commit identifies its source.
+   `tree_modified: true` is a record only, because no commit identifies its source. For schema
+   1.11.0 or later, also: when `tree_modified` is `false`, `package.tree_check` is `git`, `record`
+   or `manifest`. Else the reason is `tree-not-checked`. Each item of `package.dependencies` has
+   `tree_modified` `false` and one of these three values of `tree_check`. Else the reason is
+   `dependency-modified` ([3.2](#32-package)).
 4. The run selected each check of its level. Else the reason is `partial-run`. A setup check that
    did not run because the person declined its setup does not make the run `partial-run`
    ([2.6](#26-the-plan-function), "Setups").
@@ -1541,6 +1571,20 @@ the capture backend and the OS. Camera evidence is not part of an EP row.
 
 Changes of the format:
 
+- 1.11.0: `package` can have the optional fields `tree_check`, `tree_rule` and `dependencies`
+  ([3.2](#32-package)). The common reason codes `tree-not-checked` and `dependency-modified` are
+  new ([5.3](#53-common-reason-codes)). For schema 1.11.0 or later, a `false` of `tree_modified`
+  that no check of the run proved, and a sibling that fails the same test, make the module a record
+  only ([7.1](#71-validity) statement 3). The meaning of `tree_modified` does not change. This is a
+  minor change: it adds optional fields and common reason codes. A report of 1.10.0 or earlier
+  keeps the old rules. The relay does not check these fields, so it does not change. A reader of
+  major version 1 still accepts a file of 1.10.0 or earlier
+  ([ADR-BDJ3](decisions/entries/BDJ3-format-1-11-0-modified-code-standard.md)).
+  These changes of the text are also in 1.11.0. They change no field, no allowed value and no check
+  of the relay: the list of check names of a package is one YAML file of a fixed form, and a name
+  must not be one placeholder alone ([5.7](#57-the-list-of-check-names-of-a-package)). The pair
+  check of skellytracker is `<label>:pair` ([3.6](#36-example-skellytracker))
+  ([ADR-J96E](decisions/entries/J96E-one-form-for-the-list-of-check-names.md)).
 - 1.10.0: A module report can have the optional field `seconds`: the length of the whole run of
   the package in seconds ([3.1](#31-fields)). The benchmark table has the header
   `| GPU | Module | Stage | ms/frame set | Frame sets/s |` ([4.2](#42-layout) part 5). The names of
@@ -1693,11 +1737,13 @@ These are the only packages of this format.
 |---|---|---|---|---|
 | skellytracker | execution providers (EPs) | `skellytracker.certify` and `skellytracker.certify_plan`, levels `quick` and `full`. Package options: `execution_providers`, `pipeline`. The tool `tools/certify_platform.py` writes a report file of this format (schema 1.10.0; see [3.6](#36-example-skellytracker)). | `skellytracker/REASON_CODES.md` | `skellytracker/core/eps/ep_evidence.yaml` (EPs); this repository for the other sections |
 | freemocap | the app on an OS: it starts a child process, loads its bundled modules and can write its data folder | `freemocap.certify` and `freemocap.certify_plan`, level `quick`. The level `full` is not built. Package options: `ui_remote`, `blender_exe_path`. | the docstring of `freemocap/certification.py` | none yet |
-| skellycam | cameras ([7.4](#74-camera-evidence)) | not yet implemented | not yet implemented | not yet implemented |
+| skellycam | cameras ([7.4](#74-camera-evidence)) | `skellycam.certify` and `skellycam.certify_plan`, levels `quick` and `full`, and the command `skellycam certify <level>` (section 21 of `specs/certify.md`). It writes schema 1.7.0. The work for 1.11.0 is not built. Package options: `cameras`, `recording_folder`, `opencv_checks`. `opencv_checks=True` adds the OpenCV checks to `full`. A `full` run without them is complete. | section 15 of `specs/certify.md` | none yet |
 
 The place of the list of check names of each package ([5.7](#57-the-list-of-check-names-of-a-package)):
 skellycam has it in `specs/certify.md` (the list is being built there). skellytracker has it in
-`skellytracker/core/eps/certify_checks.yaml`. The place for freemocap is not yet defined.
+`skellytracker/core/eps/certify_checks.yaml`. The place for freemocap is not yet defined. Only the
+file of skellytracker has the YAML form of 5.7. skellycam and freemocap must move their list to a
+YAML file of that form.
 
 The public repository of skellytracker is `https://github.com/domisjustanumber/skellytracker` for
 now. The public repository of freemocap is `https://github.com/domisjustanumber/freemocap` for

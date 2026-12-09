@@ -1,10 +1,7 @@
 # 9K1Q — One list of check names for each package
 
-**Status:** absorbed into [`report-format.md` 5.7](../../report-format.md#57-the-list-of-check-names-of-a-package),
-[5.5](../../report-format.md#55-how-a-package-adds-a-check),
-[8](../../report-format.md#8-versioning-of-the-format),
-[9](../../report-format.md#9-packages), 2026-11-23 (direct commit to `main`).
-Accepted 2026-11-23 (owner).
+**Status:** superseded by [J96E](J96E-one-form-for-the-list-of-check-names.md), 2026-12-09 (direct commit
+to `main`). Absorbed 2026-11-23 (direct commit to `main`). Accepted 2026-11-23 (owner).
 
 ## Decision
 

@@ -166,3 +166,15 @@ task. Delete an item when its work is done. The PR that closes an item records t
   skellytracker in one file. Measure the size of the file and the time of the checks of the relay.
   The CPU limit of the relay is 10 ms for each request ([`relay/README.md`](../relay/README.md)).
   Increase `MAX_BYTES` only if the measurement shows that it is necessary.
+
+## Requests from packages
+
+A package asks for a change as [5.5](../report-format.md#55-how-a-package-adds-a-check), "How to
+ask", says. Each request is one short item. Delete it when its work is done.
+
+- **A. Modified code, format 1.11.0 ([ADR-BDJ3](entries/BDJ3-format-1-11-0-modified-code-standard.md)).**
+  freemocap asked on 2026-12-09. Open: each repository of point 4 adds a tree-rule file and maps each kit
+  case with `rule = "not-in-commit"` to `null`. Each package writes 1.11.0.
+- **B. One form for the list of check names ([ADR-J96E](entries/J96E-one-form-for-the-list-of-check-names.md)).**
+  freemocap asked on 2026-12-09. Open: skellycam and freemocap move their list to the YAML form.
+  Each repository adds `certify_spec`. skellytracker renames its pair check to `<label>:pair`.
