@@ -177,4 +177,4 @@ ask", says. Each request is one short item. Delete it when its work is done.
   case with `rule = "not-in-commit"` to `null`. Each package writes 1.11.0.
 - **B. One form for the list of check names ([ADR-J96E](entries/J96E-one-form-for-the-list-of-check-names.md)).**
   freemocap asked on 2026-12-09. Open: skellycam and freemocap move their list to the YAML form.
-  Each repository adds `certify_spec`. skellytracker renames its pair check to `<label>:pair`.
+  Each repository adds `certify_spec`.
