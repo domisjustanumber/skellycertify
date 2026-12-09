@@ -1430,9 +1430,12 @@ These rules apply to the writer. A test of the writer can check them. A reviewer
          at the end.
        - It keeps at most 60 characters.
     4. For a camera with no USB id: `Camera (no USB id)`.
-    5. When a rule of this section refuses the name of sources 1 to 4: `Camera vvvv:pppp`, with the
-       USB vendor id and the product id in lower-case hex, for example `Camera 046d:085c`. A product
-       text that holds the user name or the host name of the system is refused (rule 12).
+    5. When source 3 gives no text, or when a rule of this section refuses the name of sources 1
+       to 4: `Camera vvvv:pppp`, with the USB vendor id and the product id in lower-case hex, for
+       example `Camera 046d:085c`. Source 3 gives no text when the package cannot read the product
+       text, or when the filter leaves no character (for example `!!! ###`). A product text that
+       holds the user name or the host name of the system is refused (rule 12)
+       ([ADR-W2TK](decisions/entries/W2TK-camera-name-when-the-product-text-is-empty.md)).
 
     The relay cannot find a first name, so this rule is a duty of the writer.
 
@@ -1585,6 +1588,9 @@ Changes of the format:
   must not be one placeholder alone ([5.7](#57-the-list-of-check-names-of-a-package)). The pair
   check of skellytracker is `<label>:pair` ([3.6](#36-example-skellytracker))
   ([ADR-J96E](decisions/entries/J96E-one-form-for-the-list-of-check-names.md)).
+  A camera with a known USB id that is not in the list and with no usable product text has the name
+  `Camera vvvv:pppp` (rule 16 of [section 6](#6-privacy-rules), source 5)
+  ([ADR-W2TK](decisions/entries/W2TK-camera-name-when-the-product-text-is-empty.md)).
 - 1.10.0: A module report can have the optional field `seconds`: the length of the whole run of
   the package in seconds ([3.1](#31-fields)). The benchmark table has the header
   `| GPU | Module | Stage | ms/frame set | Frame sets/s |` ([4.2](#42-layout) part 5). The names of
