@@ -2,7 +2,7 @@
 // Each report string is untrusted. neutral() keeps only letters, digits, marks, spaces and a few
 // signs: no "@" (mention), no "#" (issue link), no "<" or ">" (HTML), no "[", "]", "!", "|", "`", "*".
 // It breaks "://", "www." and "GH-<digit>" so that GitHub makes no link and no issue reference.
-// The body shows the summary of report-format.md 4.2, built from the JSON and never from the Markdown.
+// The body shows the summary of report-format.md 4.2, built from the JSON. Only the table of part 8 from schema 1.12.0 is copied from the Markdown.
 
 export const BODY_LIMIT = 65536; // characters of an issue body on GitHub
 const TITLE_LIMIT = 200; // GitHub allows 256; keep a margin
@@ -188,6 +188,33 @@ function notPassedRows(data) {
   return rows;
 }
 
+// From schema 1.12.0 the table of part 8 is copied from the Markdown part: the relay does not check it
+// against the JSON and never refuses a report for it. Each cell goes through code(), so it is inert.
+// A row with other than 3 cells is dropped. No header row gives no rows.
+const newTable = (data) => {
+  const m = /^skellycertify\.report\/1\.(\d+)\./.exec(text(data.modules[0]?.schema));
+  return m !== null && Number(m[1]) >= 12;
+};
+const cellsOf = (l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+function copiedRows(markdown) {
+  const at = markdown.findIndex((l) => l.trim() === 'Checks that did not pass:');
+  if (at < 0) return [];
+  let i = at + 1;
+  while (i < markdown.length && markdown[i].trim() === '') i++;
+  const head = markdown[i]?.trim().startsWith('|') ? cellsOf(markdown[i]) : [];
+  if (head.length !== 3 || head.join('|') !== 'Package|Module|Reason') return [];
+  i++;
+  if (/^\|[\s|:-]*\|$/.test(markdown[i]?.trim() ?? '')) i++;
+  const rows = [];
+  for (; i < markdown.length && markdown[i].trim().startsWith('|'); i++) {
+    const c = cellsOf(markdown[i]);
+    if (c.length !== 3) continue;
+    const mod = code(c[1], 80);
+    rows.push(`| ${code(c[0], 80)} |${mod ? ` ${mod} ` : ' '}| ${code(c[2], 200)} |`);
+  }
+  return rows;
+}
+
 // Each note line is a code span in the quote, so no line can become a heading, a list or a rule.
 function quote(note) {
   const lines = String(note).slice(0, NOTE_LIMIT * 2).split('\n');
@@ -207,12 +234,12 @@ export function marker(hash) {
 }
 
 // fileUrl is built by the relay (a permalink at the commit), not from the report.
-export function buildBody({ data, hash, filePath, fileUrl, testMode }) {
+export function buildBody({ data, markdown = [], hash, filePath, fileUrl, testMode }) {
   const single = data.modules.length === 1 && data.app === null;
   const start = when(data.modules.map((m) => m.created_utc).sort()[0]);
   const lists = [
     single ? [moduleLine(data.modules[0], true)] : data.modules.map((m) => `- ${moduleLine(m, false)}`),
-    gpuRows(data), benchmarkRows(data), nameRows(data, 'camera'), notPassedRows(data), nameRows(data, 'component'),
+    gpuRows(data), benchmarkRows(data), nameRows(data, 'camera'), newTable(data) ? copiedRows(markdown) : notPassedRows(data), nameRows(data, 'component'),
   ];
   const system = systemLines(data);
   const note = typeof data.note === 'string' && neutral(data.note, 10) ? ['Note of the person:', '', quote(data.note)] : [];
@@ -230,7 +257,7 @@ export function buildBody({ data, hash, filePath, fileUrl, testMode }) {
       ...(more > 0 ? [`- and ${more} more modules (see the report file).`] : []),
     ];
     const cameras = lists[3].length ? table(3, '| Camera | Result |') : ['Cameras: not checked on this system.'];
-    const notPassed = lists[4].length ? ['Checks that did not pass:', '', ...table(4, '| Package | Module | Test | Result | Reason |')] : [];
+    const notPassed = lists[4].length ? ['Checks that did not pass:', '', ...table(4, newTable(data) ? '| Package | Module | Reason |' : '| Package | Module | Test | Result | Reason |')] : [];
     return [
       testMode ? ['**Test of the relay.** This issue is never evidence.'] : [],
       header, system, table(1, '| GPU | Module | Result |'), table(2, '| GPU | Module | Stage | ms/frame set | Frame sets/s |'),

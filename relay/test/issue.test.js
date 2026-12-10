@@ -513,3 +513,51 @@ test('the Test cell of a failed check keeps the @ of the check name, inside a co
   const body = buildBody({ hash: 'a'.repeat(64), filePath: 'inbox/x.md', fileUrl: 'https://example.invalid/x.md', testMode: false, data: { app: null, modules: [m], note: null } });
   assert.ok(body.includes('| `cuda@10de-2484-0:jpeg` | fail | `timed-out` |'));
 });
+
+// Schema 1.12.0: the table of part 8 is copied from the Markdown part.
+const v12 = (rows, head = ['Checks that did not pass:', '', '| Package | Module | Reason |', '|---|---|---|']) => {
+  const d = validData();
+  d.modules.forEach((m) => { m.schema = 'skellycertify.report/1.12.0'; });
+  return buildBody({ ...args(d), markdown: ['# Certify report', '', ...head, ...rows, '', 'Other text.'] });
+};
+
+test('1.12.0: the table of part 8 is copied from the Markdown part', () => {
+  const body = v12(['| skellycam | Logitech C922 | The camera image was too dark. |', '| skellytracker |  | It crashed. |']);
+  assert.ok(body.includes('Checks that did not pass:\n\n| Package | Module | Reason |\n|---|---|---|\n| `skellycam` | `Logitech C922` | `The camera image was too dark.` |\n| `skellytracker` | | `It crashed.` |\n\n'), body);
+});
+
+test('1.12.0: a hostile cell is inert', () => {
+  for (const h of HOSTILE) {
+    const body = v12([`| ${h.replace(/\n/g, ' ')} | ${h.replace(/\n/g, ' ')} | ${h.replace(/\n/g, ' ')} |`]);
+    const table = body.slice(body.indexOf('Checks that did not pass:'));
+    assert.doesNotMatch(table.split('\n')[4] ?? '', /[@#<>[\]!*]|:\/\/|www\./, h);
+  }
+  const row = v12(['| a | b | c `x` \\| @octocat #12 [l](u) |']).split('\n').find((l) => l.startsWith('| `a`'));
+  assert.equal(row, undefined, 'an escaped bar makes 4 cells: dropped');
+});
+
+test('1.12.0: a row with 2 or 4 cells is dropped, no header gives no part', () => {
+  const body = v12(['| a | b |', '| a | b | c | d |', '| ok | m | r |']);
+  assert.ok(body.includes('|---|---|---|\n| `ok` | `m` | `r` |\n\n'));
+  assert.doesNotMatch(body, /`d`|`b` \|\n/);
+  assert.doesNotMatch(v12(['| a | b | c |'], ['Checks that did not pass:', '', '| Package | Module | Test | Result | Reason |', '|---|---|---|---|---|']), /Checks that did not pass/);
+  assert.doesNotMatch(v12([], []), /Checks that did not pass/);
+});
+
+test('1.12.0: long cells are cut and a many-row table is shortened', () => {
+  const body = v12(['| ' + 'p'.repeat(300) + ' | ' + 'm'.repeat(300) + ' | ' + 'r'.repeat(500) + ' |']);
+  assert.match(body, /\| `p{79}…` \| `m{79}…` \| `r{199}…` \|/);
+  const many = v12(Array.from({ length: 2000 }, (_, i) => `| package${i} | module | ${'reason '.repeat(25)} |`));
+  assert.ok(many.length <= BODY_LIMIT);
+  assert.match(many, /The table is shortened: \d+ of 2000 rows/);
+});
+
+test('1.11.0: the table of part 8 still comes from the JSON', () => {
+  const d = validData();
+  d.modules[0].schema = 'skellycertify.report/1.11.0';
+  d.modules[0].checks[0].result = 'fail';
+  d.modules[0].checks[0].reason = 'timed-out';
+  const body = buildBody({ ...args(d), markdown: ['Checks that did not pass:', '', '| Package | Module | Reason |', '|---|---|---|', '| x | y | z |'] });
+  assert.ok(body.includes('| Package | Module | Test | Result | Reason |'));
+  assert.doesNotMatch(body, /`z`/);
+});

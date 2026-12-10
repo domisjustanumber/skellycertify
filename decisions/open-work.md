@@ -175,3 +175,6 @@ ask", says. Each request is one short item. Delete it when its work is done.
 - **A. Modified code, format 1.11.0 ([ADR-BDJ3](entries/BDJ3-format-1-11-0-modified-code-standard.md)).**
   freemocap asked on 2026-12-09. Open: each repository of point 4 adds a tree-rule file and maps each kit
   case with `rule = "not-in-commit"` to `null`. Each package writes 1.11.0.
+- **C. Readable reasons, format 1.12.0 ([ADR-MC3T](entries/MC3T-format-1-12-0-readable-reasons-of-checks-that-did-not-pass.md)).**
+  freemocap asked on 2026-12-10. Open: each package gives a text or the team mark for each of its
+  reason codes and writes 1.12.0. The camera texts of freemocap move to the list of skellycam.

@@ -1,6 +1,6 @@
 # Report format
 
-**Status:** draft. Format version 1.11.0.
+**Status:** draft. Format version 1.12.0.
 
 This document is the contract between the freemocap packages, the freemocap app and this
 repository. Each package implements it in its own code. There is no shared code package.
@@ -397,7 +397,7 @@ outside the data of each package.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| `schema` | string | yes | `skellycertify.report/1.11.0` ([section 8](#8-versioning-of-the-format)). |
+| `schema` | string | yes | `skellycertify.report/1.12.0` ([section 8](#8-versioning-of-the-format)). |
 | `id` | string | no | A version 4 UUID in the lower-case form with hyphens (36 characters), for example `3f2b8c1e-9a4d-4e7b-b6a1-0c5d2e8f7a90`. The package gives it when it saves the report. It is unique in a report file. It holds no time and no data of the system. A version 1 UUID is forbidden, because it holds the MAC address. A report that was not saved can have no `id`. |
 | `package` | object | yes | See [3.2](#32-package). |
 | `kind` | string | yes | `quick`, `full` or `passive` ([7.2](#72-kinds-of-evidence)). `passive` is reserved for a record that the package gathers from normal use ([7.3](#73-the-passive-record-reserved)). Its fields are not yet defined. A writer must not write `passive` in this version. |
@@ -883,7 +883,7 @@ One report file holds one JSON object:
 
 | Field | Meaning |
 |---|---|
-| `schema` | `skellycertify.report/1.11.0`. |
+| `schema` | `skellycertify.report/1.12.0`. |
 | `app` | `name`, `version` (SemVer) and `commit` of the app, or `null` for a report of one package that ran alone. |
 | `modules` | A list of module reports. The list holds at least one module report. A package can give more than one module report, for example one for each run. Each module report is independent ([7.1](#71-validity)). |
 | `note` | The one free-text note of the person, or `null`. At most 2000 characters. It must be a clean note (rule 18 of [section 6](#6-privacy-rules)). |
@@ -990,20 +990,27 @@ line between two parts:
 7. The cameras: a table `| Camera | Result |` with one row for each `camera` item. When no module
    has a `camera` item, this part is the line `Cameras: not checked on this system.`
 8. The checks that did not pass: the line `Checks that did not pass:` and a table
-   `| Package | Module | Test | Result | Reason |`. The part is absent when it has no row.
-   - It has one row for each check with the result `fail`.
-   - It has one row for each check with the result `not-run` when its module report has a summary
-     item with the `result` `partial` or `fail` and a `name` equal to the `module` of the check
-     ([3.4](#34-check)). A `not-run` check with no such item has no row. A check that the system
-     can never have is not in the report ([5.8](#58-what-a-check-writes) rule 1).
-   - The table always names the check, never only its section. The exception is a section with the
-     result `fail` and no check of its own, for example a section that crashed
-     ([3.5](#35-section)). It gets one row with the name of the section in `Test`.
+   `| Package | Module | Reason |`. The part is absent when it has no row
+   ([ADR-MC3T](decisions/entries/MC3T-format-1-12-0-readable-reasons-of-checks-that-did-not-pass.md)).
+   - These checks get a row: each check with the result `fail`, and each check with the result
+     `not-run` when its module report has a summary item with the `result` `partial` or `fail` and
+     a `name` equal to the `module` of the check ([3.4](#34-check)). A `not-run` check with no such
+     item has no row. A check that the system can never have is not in the report
+     ([5.8](#58-what-a-check-writes) rule 1). A section with the result `fail` and no check of its
+     own, for example a section that crashed ([3.5](#35-section)), also gets a row.
    - `Package` is the package name. `Module` is the `module` of the check or of the section, or an
-     empty cell when it has none. `Test` is the `name` of the check or of the section. `Result` is
-     `fail` or `not run`. `Reason` is the reason code.
-   - Two summary items can have one `name`, for example one EP on two GPUs. The check name in `Test`
-     then tells them apart.
+     empty cell when it has none. `Reason` is the text for the person of the reason code: for a
+     common code the text of [5.3](#53-common-reason-codes), for another code the text of the list
+     of codes of the package that owns the code ([5.4](#54-codes-of-a-package)). A code with no
+     text has the text `did not pass a check`. A check whose code is marked as a note for the team
+     has no row.
+   - Two rows with the same `Package`, `Module` and `Reason` are one row.
+   - The table is for a person. The JSON part holds the names, the results and the codes of the
+     checks. The relay copies the rows of this table into the issue. It makes each cell safe and
+     does not compare the table with the JSON.
+   - A report file of schema 1.11.0 or earlier has the table
+     `| Package | Module | Test | Result | Reason |`, with the same rows. There `Test` is the `name`
+     of the check or of the section, `Result` is `fail` or `not run` and `Reason` is the reason code.
 9. Only when `note` is not `null`: the line `Note of the person:` and the note as a quote. Each line
    of the note starts with `> `.
 10. Last: the heading `## Data` and one fenced code block with the info string `json`. It holds
@@ -1089,10 +1096,10 @@ freemocap 2.0.0 · 2026-11-19 10:00 UTC
 
 Checks that did not pass:
 
-| Package | Module | Test | Result | Reason |
-|---|---|---|---|---|
-| skellycam | Logitech C922 | set-fps | fail | timed-out |
-| skellycam | Logitech C922 | record-30s | not run | over-budget |
+| Package | Module | Reason |
+|---|---|---|
+| skellycam | Logitech C922 | The camera did not set the frame rate in time. |
+| skellycam | Logitech C922 | The time limit of the run ended before this check. |
 
 Note of the person:
 
@@ -1102,17 +1109,17 @@ Note of the person:
 
 ```json
 {
- "schema": "skellycertify.report/1.11.0",
+ "schema": "skellycertify.report/1.12.0",
  "app": {"name": "freemocap", "version": "2.0.0", "commit": "89abcdef0123456789abcdef0123456789abcdef"},
  "modules": [
-  {"schema": "skellycertify.report/1.11.0", "package": {"name": "skellytracker", "...": "..."},
+  {"schema": "skellycertify.report/1.12.0", "package": {"name": "skellytracker", "...": "..."},
    "summary": [
     {"group": "ep", "name": "CUDA", "device": "10de:2484", "result": "skipped", "reason": "reviewed"},
     {"group": "ep", "name": "DirectML", "device": "10de:2484", "result": "pass"},
     {"group": "ep", "name": "CPU", "device": null, "result": "record-only"},
     {"group": "component", "name": "MediaPipe", "device": null, "result": "skipped", "reason": "reviewed"}
    ]},
-  {"schema": "skellycertify.report/1.11.0", "package": {"name": "skellycam", "...": "..."},
+  {"schema": "skellycertify.report/1.12.0", "package": {"name": "skellycam", "...": "..."},
    "summary": [
     {"group": "camera", "name": "Logitech C922", "device": "046d:085c", "result": "partial"},
     {"group": "camera", "name": "Razer Kiyo Pro", "device": "1532:0e05", "result": "skipped", "reason": "busy"}
@@ -1180,6 +1187,24 @@ This format owns these codes. Each package must use them with this meaning.
 | `kind-not-evidence` | `evidence.reasons` | The `kind` is `passive`. This version does not define the fields of a `passive` record. |
 | `commit-not-public` | the answer of the reviewer | `package.commit` is not in the public repository of the package. The reviewer gives this code on the issue. It is not in the report file. |
 
+For schema 1.12.0 or later, part 8 of [4.2](#42-layout) shows these texts for the person for the
+common codes of a check or a section. A code of `evidence.reasons` has no text
+([ADR-MC3T](decisions/entries/MC3T-format-1-12-0-readable-reasons-of-checks-that-did-not-pass.md)).
+
+| Code | Text for the person |
+|---|---|
+| `timed-out` | The check took longer than its time limit. |
+| `crashed` | The check stopped with an error. |
+| `bad-output` | The check gave a result that cannot be read. |
+| `hung-at-exit` | The check did not close after it finished. |
+| `cancelled` | The run was cancelled before this check ended. |
+| `gpu-busy` | Another task used the GPU. |
+| `cameras-busy` | Another app used the cameras. |
+| `interrupted` | The run stopped before it ended. |
+| `not-selected` | This check was not selected for the run. |
+| `not-built` | A note for the team: no row. |
+| `over-budget` | The time limit of the run ended before this check. |
+
 ### 5.4 Codes of a package
 
 Each package owns its other reason codes. This repository does not own them.
@@ -1188,6 +1213,12 @@ Each package owns its other reason codes. This repository does not own them.
   code, or each form of code (for example `install-<code>`), with one sentence of meaning.
 - The same list gives each notice code of the package ([3.8](#38-notices)) with one sentence of
   meaning and its text for the person.
+- For schema 1.12.0 or later, the same list gives each reason code its text for the person, or
+  marks the code as a note for the team. Part 8 of [4.2](#42-layout) shows the text. A text has at
+  most 200 characters. It uses only the characters of rule 18 of [section 6](#6-privacy-rules) and
+  it obeys rule 17. A code has one text: the writer of a report file uses the text of the list of
+  the package that owns the code, also when an app writes the file
+  ([ADR-MC3T](decisions/entries/MC3T-format-1-12-0-readable-reasons-of-checks-that-did-not-pass.md)).
 - The package must add a code to the list in the same commit that adds the code to its checks.
 - [Section 9](#9-packages) gives the place of the list of each package.
 
@@ -1574,6 +1605,16 @@ the capture backend and the OS. Camera evidence is not part of an EP row.
 
 Changes of the format:
 
+- 1.12.0: The table of the checks that did not pass ([4.2](#42-layout) part 8) is
+  `| Package | Module | Reason |`. `Reason` is the text for the person of the reason code, from
+  the new texts of the common codes ([5.3](#53-common-reason-codes)) or from the list of codes of
+  the package ([5.4](#54-codes-of-a-package)). A code with no text shows
+  `did not pass a check`. A code that the list marks as a note for the team gives no row. Rows that
+  are the same are one row. The relay copies the rows of this table into the issue and makes each
+  cell safe. This is a minor change, as the change of a table header in 1.10.0: it changes no field
+  and no allowed value. A report of 1.11.0 or earlier keeps the old table, and the relay builds the
+  issue table of such a report from the JSON
+  ([ADR-MC3T](decisions/entries/MC3T-format-1-12-0-readable-reasons-of-checks-that-did-not-pass.md)).
 - 1.11.0: `package` can have the optional fields `tree_check`, `tree_rule` and `dependencies`
   ([3.2](#32-package)). The common reason codes `tree-not-checked` and `dependency-modified` are
   new ([5.3](#53-common-reason-codes)). For schema 1.11.0 or later, a `false` of `tree_modified`

@@ -101,7 +101,7 @@ async function file(report, bytes, hash, env, deps) {
   // cannot hold "://" (neutral() breaks it), so the placeholder occurs only in the link.
   const draftUrl = `https://github.com/${gh.owner}/${gh.repo}/blob/${'0'.repeat(40)}/${filePath}`;
   const title = buildTitle(report.data);
-  const body = buildBody({ data: report.data, hash, filePath, fileUrl: draftUrl, testMode });
+  const body = buildBody({ data: report.data, markdown: report.markdown, hash, filePath, fileUrl: draftUrl, testMode });
   const labels = testMode ? [LABEL, 'relay-test'] : [LABEL];
 
   // Duplicate: the sidecar file names the issue. A read on a missing branch gives 404.
