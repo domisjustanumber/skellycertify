@@ -190,9 +190,10 @@ function notPassedRows(data) {
 
 // From schema 1.12.0 the table of part 8 is copied from the Markdown part: the relay does not check it
 // against the JSON and never refuses a report for it. Each cell goes through code(), so it is inert.
-// A row with other than 3 cells is dropped. No header row gives no rows.
+// A row with other than 3 cells is dropped. No header row gives no rows. The schema of the file, not of
+// a module, decides: the writer of the file writes the Markdown part (report-format.md 8).
 const newTable = (data) => {
-  const m = /^skellycertify\.report\/1\.(\d+)\./.exec(text(data.modules[0]?.schema));
+  const m = /^skellycertify\.report\/1\.(\d+)\./.exec(text(data.schema));
   return m !== null && Number(m[1]) >= 12;
 };
 const cellsOf = (l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());

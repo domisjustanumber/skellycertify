@@ -1601,7 +1601,11 @@ the capture backend and the OS. Camera evidence is not part of an EP row.
 - A reader of major version N reads each report of major version N. It ignores each field that it
   does not know.
 - A reader refuses a report of another major version.
-- The module reports and the report file of one run use the same schema id.
+- The schema id of the report file is the version of the program that writes the file. It decides
+  the form of the Markdown part. The schema id of a module report is the version of the package
+  that wrote it. It decides the rules for that module report. So one file can hold module reports
+  with different schema ids of one major version
+  ([ADR-664C](decisions/entries/664C-schema-id-of-the-file-and-of-each-module.md)).
 
 Changes of the format:
 
@@ -1615,6 +1619,11 @@ Changes of the format:
   and no allowed value. A report of 1.11.0 or earlier keeps the old table, and the relay builds the
   issue table of such a report from the JSON
   ([ADR-MC3T](decisions/entries/MC3T-format-1-12-0-readable-reasons-of-checks-that-did-not-pass.md)).
+  This change of the text is also in 1.12.0: the schema id of the report file decides the form of
+  the Markdown part, and the schema id of each module report decides the rules for that module. One
+  file can hold module reports with different schema ids of one major version. Before, the module
+  reports and the file of one run had the same schema id
+  ([ADR-664C](decisions/entries/664C-schema-id-of-the-file-and-of-each-module.md)).
 - 1.11.0: `package` can have the optional fields `tree_check`, `tree_rule` and `dependencies`
   ([3.2](#32-package)). The common reason codes `tree-not-checked` and `dependency-modified` are
   new ([5.3](#53-common-reason-codes)). For schema 1.11.0 or later, a `false` of `tree_modified`

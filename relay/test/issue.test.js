@@ -517,6 +517,7 @@ test('the Test cell of a failed check keeps the @ of the check name, inside a co
 // Schema 1.12.0: the table of part 8 is copied from the Markdown part.
 const v12 = (rows, head = ['Checks that did not pass:', '', '| Package | Module | Reason |', '|---|---|---|']) => {
   const d = validData();
+  d.schema = 'skellycertify.report/1.12.0';
   d.modules.forEach((m) => { m.schema = 'skellycertify.report/1.12.0'; });
   return buildBody({ ...args(d), markdown: ['# Certify report', '', ...head, ...rows, '', 'Other text.'] });
 };
@@ -554,10 +555,19 @@ test('1.12.0: long cells are cut and a many-row table is shortened', () => {
 
 test('1.11.0: the table of part 8 still comes from the JSON', () => {
   const d = validData();
+  d.schema = 'skellycertify.report/1.11.0';
   d.modules[0].schema = 'skellycertify.report/1.11.0';
   d.modules[0].checks[0].result = 'fail';
   d.modules[0].checks[0].reason = 'timed-out';
   const body = buildBody({ ...args(d), markdown: ['Checks that did not pass:', '', '| Package | Module | Reason |', '|---|---|---|', '| x | y | z |'] });
   assert.ok(body.includes('| Package | Module | Test | Result | Reason |'));
   assert.doesNotMatch(body, /`z`/);
+});
+
+test('1.12.0 file with a 1.11.0 module: the schema of the file decides, so the table is copied', () => {
+  const d = validData();
+  d.schema = 'skellycertify.report/1.12.0';
+  d.modules[0].schema = 'skellycertify.report/1.11.0';
+  const body = buildBody({ ...args(d), markdown: ['Checks that did not pass:', '', '| Package | Module | Reason |', '|---|---|---|', '| x | y | z |'] });
+  assert.ok(body.includes('| Package | Module | Reason |\n|---|---|---|\n| `x` | `y` | `z` |'), body);
 });

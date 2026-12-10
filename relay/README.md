@@ -67,14 +67,15 @@ of 4.2.
   one row for each `component` item. A `component` item must have `device` `null`.
 - The camera table, or the line `Cameras: not checked on this system.`
 - Only when it has a row: `Checks that did not pass:` and the table of 4.2 part 8.
-  For a report of schema 1.11.0 or earlier, the table is `| Package | Module | Test | Result | Reason |`
+  The `schema` of the report file, not of a module, gives the form of the table.
+  For a report file of schema 1.11.0 or earlier, the table is `| Package | Module | Test | Result | Reason |`
   and the relay builds it from the JSON. It has one row for each check with
   the result `fail`. It has one row for each check with the result `not-run` whose `module` is the
   `name` of a `partial` or `fail` summary item of the same module. A section with the result `fail`
   and no check of its own has one row. The `Package` cell also shows the `id` of the module. The
   `Module` cell is the `module` of the check or the section. The `Result` cell is `fail` or
   `not run`.
-  For a report of schema 1.12.0 or later, the table is `| Package | Module | Reason |`. The relay
+  For a report file of schema 1.12.0 or later, the table is `| Package | Module | Reason |`. The relay
   copies it from the Markdown part of the file. It does not compare the table with the JSON. It
   never refuses a report because of this table. It drops each row that has not 3 cells. If the
   header row is absent, the table is absent. It puts each cell in a code span, so a cell cannot
