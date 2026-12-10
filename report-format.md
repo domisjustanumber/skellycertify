@@ -1746,9 +1746,8 @@ These are the only packages of this format.
 | skellycam | cameras ([7.4](#74-camera-evidence)) | `skellycam.certify` and `skellycam.certify_plan`, levels `quick` and `full`, and the command `skellycam certify <level>` (section 21 of `specs/certify.md`). It writes schema 1.11.0, with `package.tree_check` (`git`, `build-file` or `none`) and `package.tree_rule`. Not built yet: `package.dependencies`, `seconds`, and the `record` and `manifest` checks, so a report from an installed or frozen build is not valid evidence. Package options: `cameras`, `recording_folder`, `opencv_checks`. `opencv_checks=True` adds the OpenCV checks to `full`. A `full` run without them is complete. | section 15 of `specs/certify.md` | none yet |
 
 The place of the list of check names of each package ([5.7](#57-the-list-of-check-names-of-a-package)):
-skellycam has it in `specs/certify-checks.yaml`. skellytracker has it in
-`skellytracker/core/eps/certify_checks.yaml`. The place for freemocap is not yet defined. freemocap
-must move its list to a YAML file of the form of 5.7.
+skellycam and freemocap have it in `specs/certify-checks.yaml`. skellytracker has it in
+`skellytracker/core/eps/certify_checks.yaml`.
 
 The public repository of skellytracker is `https://github.com/domisjustanumber/skellytracker` for
 now. The public repository of freemocap is `https://github.com/domisjustanumber/freemocap` for
