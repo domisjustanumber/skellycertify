@@ -2,7 +2,7 @@
 // Each report string is untrusted. neutral() keeps only letters, digits, marks, spaces and a few
 // signs: no "@" (mention), no "#" (issue link), no "<" or ">" (HTML), no "[", "]", "!", "|", "`", "*".
 // It breaks "://", "www." and "GH-<digit>" so that GitHub makes no link and no issue reference.
-// The body shows the summary of report-format.md 4.2, built from the JSON. Only the table of part 8 from schema 1.12.0 is copied from the Markdown.
+// The body shows the summary of skellyspecs certify-reports/report-format.md 4.2, built from the JSON. Only the table of part 8 from schema 1.12.0 is copied from the Markdown.
 
 export const BODY_LIMIT = 65536; // characters of an issue body on GitHub
 const TITLE_LIMIT = 200; // GitHub allows 256; keep a margin
@@ -12,7 +12,7 @@ const REASONS = 10; // reason codes shown for one module
 const CUT_ROOM = 120; // room for one "shortened" line
 
 // The characters that neutral() keeps, as a regex class body. The clean-note rule (privacy rule 18)
-// allows the same set and the line feed. Keep the list in report-format.md section 6 the same.
+// allows the same set and the line feed. Keep the list in skellyspecs certify-reports/report-format.md section 6 the same.
 export const KEPT = "\\p{L}\\p{M}\\p{N} .,:;_+=()'%/?·-";
 const DROP_RE = new RegExp(`[^${KEPT}]+`, 'gu');
 
@@ -50,7 +50,7 @@ const code = (value, max) => {
 const str = (v) => typeof v === 'string';
 const tidy = (s) => s.replace(/\s+/g, ' ').trim();
 
-// Display names of report-format.md 4.2. The JSON keeps each name as the OS or the driver gives it.
+// Display names of skellyspecs certify-reports/report-format.md 4.2. The JSON keeps each name as the OS or the driver gives it.
 export const gpuName = (s) => tidy(text(s).replace(/\((?:R|TM)\)/g, ' ').replace(/\b(?:GeForce|Radeon|Arc|Graphics|GPU|Series)\b/g, ' '));
 export const cpuName = (s) => tidy(text(s).replace(/\((?:R|TM)\)/g, ' ')
   .replace(/\b\d+(?:st|nd|rd|th) Gen\b/g, ' ')
@@ -191,7 +191,7 @@ function notPassedRows(data) {
 // From schema 1.12.0 the table of part 8 is copied from the Markdown part: the relay does not check it
 // against the JSON and never refuses a report for it. Each cell goes through code(), so it is inert.
 // A row with other than 3 cells is dropped. No header row gives no rows. The schema of the file, not of
-// a module, decides: the writer of the file writes the Markdown part (report-format.md 8).
+// a module, decides: the writer of the file writes the Markdown part (skellyspecs certify-reports/report-format.md 8).
 const newTable = (data) => {
   const m = /^skellycertify\.report\/1\.(\d+)\./.exec(text(data.schema));
   return m !== null && Number(m[1]) >= 12;

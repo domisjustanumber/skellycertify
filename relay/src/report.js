@@ -1,4 +1,4 @@
-// Parse and check a report file (report-format.md, sections 3, 4.1 and 4.2).
+// Parse and check a report file (skellyspecs certify-reports/report-format.md, sections 3, 4.1 and 4.2).
 // Each function is pure. A refusal throws a Refused with a fixed code and a fixed detail.
 
 export class Refused extends Error {

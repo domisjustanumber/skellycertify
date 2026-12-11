@@ -12,7 +12,7 @@ the relay to a GitHub App. Do Part 2 before volunteers use the relay.
 The relay does one thing: `POST /reports` with the report file as the body.
 
 1. It checks the limits, the size, the type, the format
-   ([report-format.md](../report-format.md) sections 3, 4.1 and 4.2) and the privacy rules 1 to 11
+   (skellyspecs `certify-reports/report-format.md` sections 3, 4.1 and 4.2) and the privacy rules 1 to 11
    and 17 to 20 of section 6. If a check fails, it writes nothing. It replaces each CRLF with LF
    before the checks. The stored file and its SHA-256 are those of the LF bytes. Then it builds the
    issue title and body. If that step fails, it writes nothing.
@@ -38,7 +38,7 @@ characters of the hash.
 ### The issue
 
 The relay builds the issue only from the JSON block. It never uses the Markdown part. The body
-shows the summary of [report-format.md 4.2](../report-format.md#42-layout), with the display names
+shows the summary of skellyspecs `certify-reports/report-format.md#42-layout`, with the display names
 of 4.2.
 
 - Title: `[certify] <app or package> <version> · <OS> · <GPUs>`. The relay writes `FMC` for
@@ -85,14 +85,14 @@ of 4.2.
   cannot become a heading, a list or a rule.
 - The link to the file, the SHA-256 and a hidden marker `<!-- skellycertify-report sha256:<hash> -->`.
 
-The body does not show `notices` ([report-format.md 3.8](../report-format.md#38-notices)). They are
+The body does not show `notices` (skellyspecs `certify-reports/report-format.md#38-notices`). They are
 for the person at the app. The relay checks their form only. The body also does not show
-`test_media` ([report-format.md 3.9](../report-format.md#39-test_media)),
+`test_media` (skellyspecs `certify-reports/report-format.md#39-test_media`),
 `shared_memory_bytes` of `host.gpus` or `seconds` of a module
-([report-format.md 3.1](../report-format.md#31-fields)). The relay checks their form only. It reads
+(skellyspecs `certify-reports/report-format.md#31-fields`). The relay checks their form only. It reads
 each layout of the JSON block, also one check on each line
-([report-format.md 4.2](../report-format.md#42-layout)). It accepts a memory value that is not a
-whole MiB ([report-format.md 3.3](../report-format.md#33-host)).
+(skellyspecs `certify-reports/report-format.md#42-layout`). It accepts a memory value that is not a
+whole MiB (skellyspecs `certify-reports/report-format.md#33-host`).
 
 If the body is longer than 65,536 characters, the relay removes rows from the end of the tables
 and says so. It removes the rows of the checks that did not pass first, then the benchmark rows, the component rows, the
@@ -133,7 +133,7 @@ The app rule (decided 2026-11-19): save the file, then retry on the next app sta
 retries, offer to open the issue form. A 413 or a 422 is permanent: do not retry it, and offer the
 issue form at once.
 
-Requirements for the app ([report-format.md](../report-format.md) section 4.1):
+Requirements for the app (skellyspecs `certify-reports/report-format.md` section 4.1):
 
 - The relay publishes a report before a person of the project reads it. Before the app sends a
   report to the relay, the app must offer the person the exact file: a way to open it. The person
