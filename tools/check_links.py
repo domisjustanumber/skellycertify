@@ -5,12 +5,18 @@ except `-` and `_`; each space becomes `-`; a repeated heading gets `-1`,
 `-2`, ... appended. Links inside fenced code blocks and inline code are
 skipped.
 
-In each `AGENTS.md`, `notes/`, `.claude/skills/` and folder named `decisions`, a
+A link into `.claude/skills/` is an error: git does not track that folder, so the link is broken in CI
+and on GitHub. Link to `.agents/skills/`.
+
+In each `AGENTS.md`, `notes/`, `.agents/skills/` and folder named `decisions`, a
 GitHub `blob`, `tree` or `commit` link must pin a full 40-character SHA
 (decision 0001).
 
-The check skips the files in the folders of `specs/model-sidecar/proposals/`. A proposal record
-is a frozen byte copy. The check covers `specs/model-sidecar/proposals/README.md` (decision 1HKJ).
+The check covers each `AGENTS.md`, each folder named `decisions`, `.agents/skills/` and each folder
+and each path of `doc_paths` in the table `[check_links]` of `kit.toml` in the repository root: a
+path that ends with `/` is a folder, each other path is one file, for example `README.md`
+(default: `specs/` and `notes/`). It skips the files in each folder of `skipped_folders` of that table, for example a folder of frozen byte copies of proposal records.
+It still checks the `README.md` of such a folder (decision 0001).
 """
 
 from __future__ import annotations
@@ -23,6 +29,8 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
+from kit_config import kit_values
+
 _FENCE = re.compile(r"^\s*(```|~~~)")
 _HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 _LINK = re.compile(r"(?<!!)\[(?:[^\]\[]|\[[^\]]*\])*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
@@ -33,7 +41,7 @@ _GITHUB_REF = re.compile(
     r"^https?://github\.com/[^/]+/[^/]+/(?:blob|tree|commit)/([^/#?]+)", re.IGNORECASE
 )
 _FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
-_PINNED_SCOPES = ("notes/", ".claude/skills/")
+_PINNED_SCOPES = ("notes/", ".agents/skills/")
 
 
 def _strip_inline_code(text: str) -> str:
@@ -121,6 +129,9 @@ def check_file(path: Path, root: Path) -> list[str]:
             continue  # http:, https:, mailto:, ...
         file_part, _, anchor = target.partition("#")
         file_part = unquote(file_part)
+        if Path(os.path.normpath(path.parent / file_part)).is_relative_to(root / ".claude" / "skills"):
+            errors.append(f"{where}: git does not track .claude/skills; link to .agents/skills: {target}")
+            continue
         dest = path if not file_part else (path.parent / file_part).resolve()
         if not dest.exists():
             errors.append(f"{where}: missing file {target}")
@@ -150,13 +161,18 @@ def repo_files(root: Path) -> list[str]:
             return sorted({n for n in done.stdout.decode("utf-8").split("\0") if n})
     names = []
     for folder, dirs, found in os.walk(root):
-        # .git and .venv hold no doc. .claude/ holds the skills.
-        dirs[:] = sorted(d for d in dirs if d == ".claude" or not d.startswith("."))
+        # .git and .venv hold no doc. .agents/ holds the skills. .claude/skills only repeats them.
+        dirs[:] = sorted(d for d in dirs if d == ".agents" or not d.startswith("."))
         names.extend((Path(folder) / n).relative_to(root).as_posix() for n in sorted(found))
     return names
 
 
-PROPOSAL_RECORDS = "specs/model-sidecar/proposals/"
+KIT = kit_values(Path(__file__).resolve().parents[1], "check_links", {"doc_paths": "list[str]", "skipped_folders": "list[str]"})
+# The docs that the check covers, from kit.toml: a folder ends with /, each other path is a file.
+# The skills are always covered.
+DOC_PATHS: tuple[str, ...] = (".agents/skills/", *KIT.get("doc_paths", ["specs/", "notes/"]))
+# The folders of frozen byte copies, from kit.toml. Their links name the files as they were then.
+SKIPPED_FOLDERS: tuple[str, ...] = tuple(KIT.get("skipped_folders", []))
 
 
 def markdown_files(root: Path) -> list[Path]:
@@ -166,10 +182,9 @@ def markdown_files(root: Path) -> list[Path]:
         parts = rel.split("/")
         if not rel.endswith(".md") or not (root / rel).is_file():
             continue
-        # A proposal record is a frozen byte copy of a bundle. Its links name the spec as it was then.
-        if rel.startswith(PROPOSAL_RECORDS) and rel != PROPOSAL_RECORDS + "README.md":
+        if any(rel.startswith(folder) and rel != folder + "README.md" for folder in SKIPPED_FOLDERS):
             continue
-        if rel.startswith(("specs/", "notes/", ".claude/skills/")):
+        if any(rel == p or (p.endswith("/") and rel.startswith(p)) for p in DOC_PATHS):
             files.append(root / rel)
         # Hidden folders and the local plans/ folder hold no tracked AGENTS.md or decision log.
         elif not any(p.startswith(".") or p == "plans" for p in parts[:-1]) and (

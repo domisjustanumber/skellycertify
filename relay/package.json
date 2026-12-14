@@ -1,6 +1,5 @@
 {
   "name": "skellycertify-relay",
-  "version": "1.0.0",
   "private": true,
   "description": "Cloudflare Worker that files certify reports in domisjustanumber/skellycertify.",
   "license": "AGPL-3.0-or-later",

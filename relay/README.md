@@ -427,9 +427,14 @@ folder `.wrangler/`. Stop the other run, or start this run with `--persist-to` a
 
 ## 11. Deploy
 
+Commit each change in `relay/` before you deploy. Then run:
+
 ```powershell
-npx wrangler deploy
+npx wrangler deploy --tag "$(git rev-parse --short HEAD)"
 ```
+
+The relay has no version number. The tag records the commit of the live code. Give the same `--tag`
+to each `npx wrangler deploy` of this README. `npx wrangler deployments list` shows the tag.
 
 On an account that has no `workers.dev` subdomain, Wrangler creates it:
 
