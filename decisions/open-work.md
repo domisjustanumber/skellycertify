@@ -19,8 +19,9 @@ task. Delete an item when its work is done. The PR that closes an item records t
   The CPU limit of the relay is 10 ms for each request ([`relay/README.md`](../relay/README.md)).
   Increase `MAX_BYTES` only if the measurement shows that it is necessary.
 - **The relay: the versions of skellyspecs (skellyspecs ADR-6V2R).** The report format is now in
-  skellyspecs (`certify-reports/`), and skellyspecs gives its version in `formats.toml`. Pin an
-  exact tag of skellyspecs. Accept a pre-release `skellycertify.report/X.Y.Z-alpha.N` of a known
-  major. Test the relay against the schema ids that `formats.toml` of the pinned tag gives. The open
+  skellyspecs (`certify-reports/`), and skellyspecs gives its version in `formats.toml`. Pin a
+  full commit SHA of skellyspecs, not a tag (skellyspecs ADR-35EN). Accept a pre-release
+  `skellycertify.report/X.Y.Z-alpha.N` of a known major. Test the relay against the schema ids that
+  `formats.toml` of the pinned commit gives. The open
   work of the format, and the requests from packages, are in skellyspecs
   `certify-reports/decisions/open-work.md`.
