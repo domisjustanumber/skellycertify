@@ -147,6 +147,56 @@ test('summary: optional; when present at most 200 items of the form of section 3
   }
 });
 
+test('schema: a pre-release of major 1 is accepted (report-format.md 8)', () => {
+  const d = validData();
+  d.schema = 'skellycertify.report/1.13.0-alpha.1';
+  d.modules[0].schema = 'skellycertify.report/1.13.0-alpha.2';
+  assert.ok(parse(reportFile(d)));
+  for (const s of ['skellycertify.report/1.13.0-alpha.0', 'skellycertify.report/1.13.0-beta.1',
+    'skellycertify.report/1.13.0-alpha', 'skellycertify.report/2.0.0-alpha.1']) {
+    const e = validData();
+    e.schema = s;
+    refused(reportFile(e), 'wrong-schema', 'report.schema');
+  }
+});
+
+test('summary 1.13.0: product of a camera item (skellyspecs ADR-ABF7)', () => {
+  const camera = (extra) => ({ group: 'camera', name: 'USB Camera', device: '0c45:6366', result: 'pass', ...extra });
+  const ok = [
+    (m) => { m.summary.push(camera({ product: 'USB Camera' })); },
+    (m) => { m.summary.push(camera({ product: null })); },
+    (m) => { m.summary.push(camera({ product: 'p'.repeat(60) })); },
+    (m) => { m.summary.push(camera({ product: 'Kamera Größe 2.0 (HD) · 1080p' })); },
+    (m) => { m.summary.push(camera({ product: 'Камера' })); },
+    (m) => { m.summary.push(camera({ device: null, name: 'Camera (no USB id)', product: null })); },
+    (m) => { m.summary.push(camera({ product: 'USB Camera' }), camera({ product: 'HD Webcam' })); },
+  ];
+  for (const change of ok) {
+    const d = validData();
+    change(d.modules[0]);
+    assert.ok(parse(reportFile(d)));
+  }
+  const W = 'report.modules[0].summary';
+  const bad = [
+    (m) => { m.summary.push(camera({ product: '' })); },
+    (m) => { m.summary.push(camera({ product: 'p'.repeat(61) })); },
+    (m) => { m.summary.push(camera({ product: ' USB Camera' })); },
+    (m) => { m.summary.push(camera({ product: 'USB  Camera' })); },
+    (m) => { m.summary.push(camera({ product: 'USB<Camera' })); },
+    (m) => { m.summary.push(camera({ product: 'USB‮Camera' })); },
+    (m) => { m.summary.push(camera({ product: 7 })); },
+    (m) => { m.summary.push(camera({ device: null, product: 'USB Camera' })); },
+    (m) => { m.summary[0].product = 'CUDA'; }, // only a camera item has a product text
+  ];
+  for (const change of bad) {
+    const d = validData();
+    change(d.modules[0]);
+    const i = d.modules[0].summary.length - 1;
+    const at = d.modules[0].summary[0].product === 'CUDA' ? 0 : i;
+    refused(reportFile(d), 'bad-value', `${W}[${at}].product`);
+  }
+});
+
 test('summary 1.3.0: partial, skipped with a reason, and benchmark items', () => {
   const ok = [
     (m) => { m.summary[0].result = 'partial'; },
