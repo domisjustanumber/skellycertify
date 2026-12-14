@@ -73,6 +73,13 @@ unless the rules of the package say that the selected part is complete for one i
 ([2.6](#26-the-plan-function), "Setups";
 [ADR-974S](decisions/entries/974S-format-1-8-0-second-opt-in-for-a-setup.md)).
 
+A package option can also add a block of checks to a level. Its default is off. Without the option,
+the level is complete: the plan does not list or count the checks of the block, the report does not
+hold them (not even as `not-run`), and the run is not `partial-run`. With the option, the checks of
+the block are part of the level, and the usual rules apply to them. The package gives the option and
+its block in its own documentation. For example, `opencv_checks=True` of skellycam adds its OpenCV
+block to `full` ([ADR-0M23](decisions/entries/0M23-a-package-option-that-adds-a-block-of-checks.md)).
+
 ### 2.3 Progress messages
 
 Each progress message holds the complete current state of the run. It is never a delta.
@@ -1331,7 +1338,9 @@ Each package keeps one list of all its check names
 - The list is one YAML file. Its top-level key `checks` holds a list of entries. Each entry has
   `name` and `level`, a list of `quick`, `full` or both. An entry of an experimental check also has
   `device_classes`, the device classes that the check runs on ([5.8](#58-what-a-check-writes) rule
-  8). Only these keys are required. A package can add more keys to an entry. The key
+  8). An entry of a check of a block that a package option adds ([2.2](#22-arguments)) also has
+  `option`, the name of that option, for example `option: opencv_checks`. Only these keys are
+  required. A package can add more keys to an entry. The key
   `certify_spec` of the `kit.toml` of the repository names the file. [Section 9](#9-packages) names
   the place of the list of each package
   ([ADR-J96E](decisions/entries/J96E-one-form-for-the-list-of-check-names.md)).
@@ -1624,6 +1633,10 @@ Changes of the format:
   file can hold module reports with different schema ids of one major version. Before, the module
   reports and the file of one run had the same schema id
   ([ADR-664C](decisions/entries/664C-schema-id-of-the-file-and-of-each-module.md)).
+  This change of the text is also in 1.12.0: a package option can add a block of checks to a level.
+  Without the option the level is complete and the report does not hold the block. An entry of the
+  list of check names for such a check has the key `option` ([2.2](#22-arguments),
+  [5.7](#57-the-list-of-check-names-of-a-package)) ([ADR-0M23](decisions/entries/0M23-a-package-option-that-adds-a-block-of-checks.md)).
 - 1.11.0: `package` can have the optional fields `tree_check`, `tree_rule` and `dependencies`
   ([3.2](#32-package)). The common reason codes `tree-not-checked` and `dependency-modified` are
   new ([5.3](#53-common-reason-codes)). For schema 1.11.0 or later, a `false` of `tree_modified`
