@@ -20,6 +20,7 @@ These entries are `accepted`.
 |---|----------|--------|
 | [0001](entries/0001-decision-log-agents-md-and-private-data.md) | Decision log and its rules; `AGENTS.md` files hold the instructions; `plans/` is local; no private data | accepted |
 | [TK35](entries/TK35-direct-commits-to-main-until-ready-to-deploy.md) | Direct commits to `main`, with no PRs, until the "ready to deploy" stage | accepted |
+| [CM5D](entries/CM5D-the-report-format-moves-to-skellyspecs.md) | The report format moves to skellyspecs `certify-reports/` with its 29 entries; `report-format.md` here is a pointer | accepted |
 
 ### Evidence
 
@@ -36,7 +37,6 @@ These entries wait for a decision of the user. Section is the section or area of
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
-| [M8E0](entries/M8E0-passive-record-design.md) | The passive record: design so far (13 settled points) and open questions Q15 to Q24 | `passive_record` | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX` or `done` are in [historical.md](historical.md).
@@ -67,7 +67,7 @@ The open work is in [open-work.md](open-work.md).
 - A decision that a document or code refers to must be in an entry. "This log" in an older entry or
   in the Rules means all logs.
 - An absorb document is one of these: the root or a nested `AGENTS.md`, the skills,
-  [`report-format.md`](../report-format.md), [`review.md`](../review.md),
+  skellyspecs `certify-reports/report-format.md`, [`review.md`](../review.md),
   [`relay/README.md`](../relay/README.md), the Rules of this file with [template.md](template.md),
   and the docstring of a tool in `tools/` for the rules that it checks. A test in `tools/tests/` or in the
   tests of the package is a tool here: its docstring states the rules that it checks.

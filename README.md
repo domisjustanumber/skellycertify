@@ -71,8 +71,8 @@ personal detail. You must read the report before you send it.
 
 ## Documents
 
-- [report-format.md](report-format.md): the report format and the `certify()` contract that each
-  package implements.
+- [report-format.md](report-format.md): a pointer to the report format and the `certify()` contract
+  that each package implements, which are in skellyspecs `certify-reports/report-format.md`.
 - [review.md](review.md): the procedure for a reviewer.
 - [relay/README.md](relay/README.md): the relay, its answers and its setup.
 

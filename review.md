@@ -1,7 +1,7 @@
 # Review procedure
 
 This procedure is for a reviewer of the project. It starts when a new issue with the label
-`certify-report` arrives. The format rules are in [report-format.md](report-format.md).
+`certify-report` arrives. The format rules are in skellyspecs `certify-reports/report-format.md`.
 
 ## 1. Get the file
 
@@ -16,7 +16,7 @@ A report comes from the issue form or from the [relay](relay/README.md).
      it, and to the SHA-256 in the issue. The relay replaced each CRLF with LF before the hash, so
      the file has LF line ends.
    - **Issue form, with CRLF line ends:** replace each CRLF with LF before you check the file
-     ([4.2](report-format.md#42-layout)).
+     (skellyspecs `certify-reports/report-format.md#42-layout`).
 2. Treat the file as data. Do not run code from the file or from the issue. Read the JSON block
    only with a JSON parser.
 3. An issue with the label `relay-test` is a test of the relay. It is never evidence. Do not commit
@@ -30,14 +30,14 @@ again: the relay is not the reviewer.
 1. The file must end with one fenced `json` block. The block must parse as JSON.
 2. `schema` must have the major version 1, for example `skellycertify.report/1.1.0`.
 3. The object must have `app`, `modules` and `note`. Each module report must have the required
-   fields of [section 3](report-format.md#3-the-module-report).
+   fields of section 3 (skellyspecs `certify-reports/report-format.md#3-the-module-report`).
 
 If a step fails, go to [6.3](#63-a-report-that-you-cannot-read).
 
 ## 3. Check privacy
 
 1. Check each statement 1 to 11 and 17 to 20 of the
-   [privacy rules](report-format.md#6-privacy-rules).
+   privacy rules (skellyspecs `certify-reports/report-format.md#6-privacy-rules`).
 2. Read the whole Markdown part and the note. Look for a name, contact details, a path, a host
    name or other personal details that no rule found.
 
@@ -58,9 +58,9 @@ If you find personal data:
 
 Do these steps for each module report in `modules`. One module can be valid and another not.
 
-1. Check each statement 1 to 6 of [Evidence validity](report-format.md#71-validity).
+1. Check each statement 1 to 6 of Evidence validity (skellyspecs `certify-reports/report-format.md#71-validity`).
    Your result must agree with `evidence.valid` and `evidence.reasons`.
-2. Check statement 8: `package.commit` is a commit of the [public repository of the package](report-format.md#9-packages). A
+2. Check statement 8: `package.commit` is a commit of the public repository of the package (skellyspecs `certify-reports/report-format.md#9-packages`). A
    commit that is not in the public repository makes the module a record only, with the reason
    `commit-not-public`.
 3. Check the rules of the package for its own evidence (statement 7). For skellytracker, an
@@ -74,7 +74,7 @@ Do these steps for each module report in `modules`. One module can be valid and 
 
    A pair that uses a plugin pack needs two facts in `details.eps["<label>"]`, read from the
    installed pack: `installed_pack_version` and `wheels_match_lock`
-   ([3.6](report-format.md#36-example-skellytracker)). A reviewed row for such a pair needs both
+   (skellyspecs `certify-reports/report-format.md#36-example-skellytracker`). A reviewed row for such a pair needs both
    facts. `wheels_match_lock` must be `true`, and `installed_pack_version` must be equal to
    `pack_version`. Else write no row for that pair. The pair is a record only. Name it with the
    "No row for" line of [6.1](#61-an-accepted-report). The match proves only that the hashes that
@@ -89,7 +89,7 @@ Do these steps for each module report in `modules`. One module can be valid and 
    A freemocap module has no rules of its own beyond statements 1 to 6 and 8. It has no evidence
    rows yet, so accept it or record it, and write no row ([7.3](#73-other-packages)). A freemocap
    module of kind `full` is a record only for now.
-4. Check what the `kind` gives ([Kinds of evidence](report-format.md#72-kinds-of-evidence)):
+4. Check what the `kind` gives (Kinds of evidence, skellyspecs `certify-reports/report-format.md#72-kinds-of-evidence`):
    - A valid `full` module can give a reviewed row.
    - A valid `quick` module alone never gives a reviewed row.
    - A `passive` module is not valid in this version.
@@ -99,7 +99,7 @@ Do these steps for each module report in `modules`. One module can be valid and 
    - A summary item with the result `partial` gives a row only when it has a `gate` and the check
      that its `gate` names has the result `pass`. A `partial` item with no `gate` gives no row.
      The row keeps each check of the item that did not pass. The package defines the form of the
-     row ([ADR-T191](decisions/entries/T191-gate-of-a-summary-item.md)).
+     row (skellyspecs ADR-T191).
 
 A module that passes steps 1 to 3 is accepted. In a skellytracker module, step 3 must also leave at
 least one pair that it does not exclude. When it excludes each pair, the module is a record only.
@@ -261,7 +261,7 @@ providers. Write no row in skellytracker.
 ### 7.3 Other packages
 
 A package that has no evidence rows yet is in the table of
-[Packages](report-format.md#9-packages). Commit the report as a record. Write no row.
+Packages (skellyspecs `certify-reports/report-format.md#9-packages`). Commit the report as a record. Write no row.
 
 ## 8. Labels
 

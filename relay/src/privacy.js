@@ -1,4 +1,4 @@
-// Privacy rules 1 to 11 and 17 to 20 of report-format.md section 6, as a pure function.
+// Privacy rules 1 to 11 and 17 to 20 of skellyspecs certify-reports/report-format.md section 6, as a pure function.
 // Rules 12 to 16 are rules for the writer. A reader cannot check them.
 // "String" means each key and each string value of the JSON object, and each line of the
 // Markdown part (the text before the fenced json block).

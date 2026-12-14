@@ -1,5 +1,7 @@
-// Parse and check a report file (report-format.md, sections 3, 4.1 and 4.2).
+// Parse and check a report file (skellyspecs certify-reports/report-format.md, sections 3, 4.1 and 4.2).
 // Each function is pure. A refusal throws a Refused with a fixed code and a fixed detail.
+
+import { KEPT } from './issue.js';
 
 export class Refused extends Error {
   constructor(code, detail) {
@@ -10,7 +12,8 @@ export class Refused extends Error {
 }
 
 export const SCHEMA_MAJOR = 1;
-const SCHEMA_RE = /^skellycertify\.report\/1\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+// A version of major 1, or a pre-release of it, for example 1.13.0-alpha.1 (report-format.md 8, ADR-YA05).
+const SCHEMA_RE = /^skellycertify\.report\/1\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-alpha\.[1-9]\d*)?$/;
 const UTC_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const CHECK_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9_.:@-]{0,127}$/;
 const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/; // a version 4 UUID in lower case
@@ -27,6 +30,11 @@ const SUMMARY_ITEMS = 200; // a limit of the relay, so that the issue body stays
 const CODE_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/; // the pattern of a reason code (section 5.2)
 const NOTICES = 50; // section 3.8
 const NOTICE_VALUES = 8;
+// 3.7 `product` of a camera item (1.13.0, skellyspecs ADR-ABF7): the filtered product text, at most 60
+// characters, of the characters that rule 18 keeps, with no space at an end and no run of spaces.
+const PRODUCT_RE = new RegExp(`^[${KEPT}]{1,60}$`, 'u');
+const product = (v) => v === null || (str(v) && PRODUCT_RE.test(v) && [...v].length <= 60 && v.trim() === v
+  && !v.includes('  '));
 
 // Split the file into the Markdown part and the JSON text of the last fenced `json` block.
 // The file must end with that block and one "\n" (section 4.2).
@@ -136,7 +144,9 @@ function checkModule(m, where, year) {
       const group = need(s, 'group', w, (v) => SUMMARY_GROUPS.includes(v));
       need(s, 'name', w, (v) => short(v) && v.length > 0);
       // A component item has no device (3.7).
-      need(s, 'device', w, (v) => v === null || (group !== 'component' && str(v) && [...v].length <= 40));
+      const device = need(s, 'device', w, (v) => v === null || (group !== 'component' && str(v) && [...v].length <= 40));
+      // A product text only for a camera, and only with a USB id (3.7, skellyspecs ADR-ABF7).
+      if ('product' in s) need(s, 'product', w, (v) => product(v) && (v === null || (group === 'camera' && device !== null)));
       if (group === 'benchmark') { // no result and no reason
         need(s, 'stage', w, (v) => short(v) && v.length > 0);
         need(s, 'ms_per_frame', w, figure);

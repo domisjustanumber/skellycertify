@@ -1,9 +1,9 @@
 # MM1F — The relay is hardened after a security review
 
 **Status:** superseded by [6ARW](6ARW-lost-issue-lookup-by-bot-author.md),
-2026-12-04 (direct commit to `main`). Absorbed into [`report-format.md` 3.1](../../report-format.md#31-fields),
-[3.3](../../report-format.md#33-host), [4.1](../../report-format.md#41-content),
-[6](../../report-format.md#6-privacy-rules), [8](../../report-format.md#8-versioning-of-the-format),
+2026-12-04 (direct commit to `main`). Absorbed into `skellyspecs/certify-reports/report-format.md#31-fields`,
+`skellyspecs/certify-reports/report-format.md#33-host`, `skellyspecs/certify-reports/report-format.md#41-content`,
+`skellyspecs/certify-reports/report-format.md#6-privacy-rules`, `skellyspecs/certify-reports/report-format.md#8-versioning-of-the-format`,
 [`relay/README.md` What the relay does](../../relay/README.md#what-the-relay-does),
 [The issue](../../relay/README.md#the-issue),
 [Answers for the app developers](../../relay/README.md#answers-for-the-app-developers),
@@ -86,3 +86,5 @@ documents in the status line state each rule in full.
 ## Open work
 
 [open-work.md](../open-work.md)
+
+_Edited 2026-12-11 (this PR): link repair._

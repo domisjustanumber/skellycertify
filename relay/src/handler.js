@@ -180,7 +180,7 @@ async function postReport(request, env, deps) {
     } catch {
       throw new Refused('not-utf8', 'the file must be UTF-8');
     }
-    // Each CRLF becomes LF before each check, the hash and the commit (report-format.md 4.2).
+    // Each CRLF becomes LF before each check, the hash and the commit (skellyspecs certify-reports/report-format.md 4.2).
     text = text.replace(/\r\n/g, '\n');
     bytes = new TextEncoder().encode(text);
     hash = hex(await crypto.subtle.digest('SHA-256', bytes));
